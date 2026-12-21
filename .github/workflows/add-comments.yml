@@ -1,0 +1,34 @@
+name: Add comments
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert EchoThread comments under post
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text()
+          embed = '<section class="comments"><h2>Comments</h2><p>Join the discussion. Comments are held for approval before they appear.</p><div id="echothread" data-shortname="justicejunction-github-io" data-api-key="TVMi85iRT2OrOKR09zCYrAUIsnjoFbHp5UCxHvDGm-g" data-identifier="jonbenet-ramsey-2026-12-21"></div><script src="https://cdn.echothread.io/widget.js" async></script></section>'
+          if 'id="echothread"' not in s:
+              if '</article>' in s:
+                  s = s.replace('</article>', '</article>' + embed, 1)
+              elif '</main>' in s:
+                  s = s.replace('</main>', embed + '</main>', 1)
+              else:
+                  s = s.replace('</body>', embed + '</body>', 1)
+              p.write_text(s)
+          print('echothread present:', 'id="echothread"' in p.read_text())
+          PY
+      - name: Commit comments
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Add approval-first guest comments" || exit 0
+          git push
