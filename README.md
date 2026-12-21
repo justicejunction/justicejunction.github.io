@@ -1,2 +1,3 @@
-# justicejunction.github.io
-Justice Junction blog
+# Justice Junction True Crime Blog
+
+Owned by Jess. Free GitHub Pages hosting.
