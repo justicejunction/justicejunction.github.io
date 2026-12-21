@@ -1,0 +1,41 @@
+name: Promote community
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add top buttons signup and move comments up
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path('index.html')
+          s = p.read_text()
+          s = re.sub(r'<section class="comments">.*?</section>', '', s, flags=re.S)
+          s = re.sub(r'<section id="(?:signup|community)".*?</section>', '', s, flags=re.S)
+          btn = 'display:inline-block;background:#7a0c1d;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold;margin:4px'
+          top = f'<a href="#community" style="{btn}">Community / Comments</a><a href="#signup" style="{btn}">Sign up for posts</a>'
+          if 'Community / Comments' not in s:
+              s2, n = re.subn(r'(<a[^>]*>\s*YouTube\s*</a>)', r'\1' + top, s, count=1)
+              s = s2 if n else s.replace('<main', top + '<main', 1)
+          box = 'background:#ffffff;color:#1a1a1a;padding:22px;border-radius:14px;margin:26px 0;box-shadow:0 2px 14px rgba(0,0,0,.35)'
+          signup = f'''<section id="signup" style="{box}"><h2 style="margin-top:0;color:#7a0c1d">Get new posts by email</h2><p>Sign up free and new Justice Junction posts will be sent to your inbox. No spam, unsubscribe anytime.</p><form action="https://buttondown.com/api/emails/embed-subscribe/justicejunction" method="post" target="popupwindow" onsubmit="window.open('https://buttondown.com/justicejunction', 'popupwindow')" style="display:flex;flex-wrap:wrap;gap:10px"><label for="bd-email" style="width:100%;font-weight:bold">Email address</label><input id="bd-email" type="email" name="email" required placeholder="you@example.com" style="flex:1;min-width:220px;padding:12px;border:2px solid #7a0c1d;border-radius:8px;font-size:16px"><input type="hidden" name="embed" value="1"><button type="submit" style="background:#7a0c1d;color:#fff;border:0;padding:12px 22px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer">Sign up free</button></form></section>'''
+          comments = f'''<section id="community" style="{box}"><h2 style="margin-top:0;color:#7a0c1d">Community — Comments</h2><p><strong>Join the discussion below.</strong> You can comment as a guest — sign in is optional. Comments are held for approval before they appear, so please be respectful.</p><div id="echothread" data-shortname="justicejunction-github-io" data-api-key="TVMi85iRT2OrOKR09zCYrAUIsnjoFbHp5UCxHvDGm-g" data-identifier="jonbenet-ramsey-2026-12-21"></div><script src="https://cdn.echothread.io/widget.js" async></script></section>'''
+          block = signup + comments
+          if '<article' in s:
+              s = s.replace('<article', block + '<article', 1)
+          elif '</main>' in s:
+              s = s.replace('</main>', block + '</main>', 1)
+          p.write_text(s)
+          print('top buttons:', 'Community / Comments' in s, 'signup:', 'id="signup"' in s, 'comments before article:', s.find('id="community"') < s.find('<article'))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Promote comments and email signup" || exit 0
+          git push
