@@ -1,0 +1,34 @@
+name: Move comments
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move community below article
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path('index.html')
+          s = p.read_text()
+          m = re.search(r'<section id="community".*?</section>', s, flags=re.S)
+          assert m, 'community section not found'
+          section = m.group(0)
+          s = s.replace(section, '', 1)
+          assert '</article>' in s, 'article close not found'
+          s = s.replace('</article>', '</article>' + section, 1)
+          p.write_text(s)
+          print('signup before article:', 0 < s.find('id="signup"') < s.find('<article'))
+          print('community after article:', s.find('id="community"') > s.find('</article>'))
+          print('top button:', 'href="#community"' in s)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Move comments below article" || exit 0
+          git push
