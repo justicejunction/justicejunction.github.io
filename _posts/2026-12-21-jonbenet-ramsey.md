@@ -3,8 +3,8 @@ layout: post
 title: "JonBen\u00e9t Ramsey"
 date: 2026-12-21T12:00:00-05:00
 published: true
-image: "/"
-image_alt: ""
+image: "/assets/jonbenet.jpg"
+image_alt: "JonBenét Ramsey"
 caption: ""
 comments_id: jonbenet-ramsey-2026-12-21
 ---
