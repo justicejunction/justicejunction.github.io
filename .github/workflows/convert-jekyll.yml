@@ -190,7 +190,7 @@ jobs:
         run: |
           set -e
           if grep -rq 'Future Test' _site2/index.html _site2/posts 2>/dev/null; then echo 'future post leaked'; exit 1; fi
-          rm -rf _site _site2 _posts/2099-01-01-future-test.md
+          sudo           rm -rf _site _site2 _posts/2099-01-01-future-test.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
