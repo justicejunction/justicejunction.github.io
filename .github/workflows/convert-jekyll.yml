@@ -1,0 +1,198 @@
+name: Convert to Jekyll
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Convert static index to Jekyll posts and Pages CMS
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, html, json, os
+          root = pathlib.Path('.')
+          s = (root/'index.html').read_text()
+          art = re.search(r'<article\b[^>]*>.*?</article>', s, re.S)
+          assert art, 'article not found'
+          article = art.group(0)
+          inner = re.sub(r'^<article\b[^>]*>|</article>$', '', article)
+          kicker = re.search(r'(<([a-zA-Z0-9]+)\b[^>]*>)\s*Weekday Post[^<]*</\2>', inner)
+          h2 = re.search(r'(<h2\b[^>]*>)(.*?)</h2>', inner, re.S)
+          assert h2, 'title not found'
+          title = html.unescape(re.sub(r'<[^>]+>', '', h2.group(2))).strip()
+          fig = re.search(r'<figure\b[^>]*>.*?</figure>', inner, re.S)
+          img_src = img_alt = caption = ''
+          figure_open = '<figure>'
+          figcaption_open = '<figcaption>'
+          img_tag = ''
+          body_html = inner[h2.end():]
+          if fig:
+              figure_open = re.match(r'<figure\b[^>]*>', fig.group(0)).group(0)
+              im = re.search(r'<img\b[^>]*>', fig.group(0))
+              if im:
+                  img_tag = im.group(0)
+                  m = re.search(r'src="([^"]+)"', img_tag); img_src = m.group(1) if m else ''
+                  m = re.search(r'alt="([^"]*)"', img_tag); img_alt = html.unescape(m.group(1)) if m else ''
+              cap = re.search(r'(<figcaption\b[^>]*>)(.*?)</figcaption>', fig.group(0), re.S)
+              if cap:
+                  figcaption_open = cap.group(1)
+                  caption = html.unescape(re.sub(r'<[^>]+>', '', cap.group(2))).strip()
+              body_html = inner[fig.end():]
+          paras = re.findall(r'<p\b[^>]*>.*?</p>', body_html, re.S)
+          body = '\n\n'.join(paras) if paras else body_html.strip()
+          article_open = re.match(r'<article\b[^>]*>', article).group(0)
+          kicker_open = kicker.group(1) if kicker else '<p>'
+          kicker_close = '</' + (kicker.group(2) if kicker else 'p') + '>'
+          if img_tag:
+              img_tag = re.sub(r'src="[^"]+"', lambda m: 'src="{{ include.post.image | relative_url }}"', img_tag)
+              if 'alt="' in img_tag:
+                  img_tag = re.sub(r'alt="[^"]*"', lambda m: 'alt="{{ include.post.image_alt | escape }}"', img_tag)
+              else:
+                  img_tag = img_tag.replace('<img', '<img alt="{{ include.post.image_alt | escape }}"', 1)
+          include = article_open + '\n' + kicker_open + 'Weekday Post \u00b7 {{ include.post.date | date: "%B %-d, %Y" }}' + kicker_close + '\n' + h2.group(1) + '{{ include.post.title }}</h2>\n'
+          include += '{% if include.post.image %}' + figure_open + img_tag + '{% if include.post.caption %}' + figcaption_open + '{{ include.post.caption }}</figcaption>{% endif %}</figure>{% endif %}\n'
+          include += '{{ include.post.content }}\n</article>\n'
+          layout = s.replace(article, '{{ content }}', 1)
+          layout = re.sub(r'<title>.*?</title>', lambda m: '<title>{{ page.title | default: site.title }}</title>', layout, count=1, flags=re.S)
+          layout = re.sub(r'(<link[^>]+rel="canonical"[^>]+href=")[^"]+(")', lambda m: m.group(1) + '{{ page.url | absolute_url }}' + m.group(2), layout, count=1)
+          layout = re.sub(r'data-identifier="[^"]+"', lambda m: 'data-identifier="{{ comments_id }}"', layout, count=1)
+          assign = '{% assign comments_id = page.comments_id | default: page.slug %}{% if page.url == "/" %}{% assign comments_id = site.posts.first.comments_id | default: site.posts.first.slug %}{% endif %}'
+          layout = layout.replace('<section id="community"', assign + '<section id="community"', 1)
+          def rel(m):
+              attr, path = m.group(1), m.group(2)
+              if path == 'index.html': path = '/'
+              return attr + '="{{ \'' + path + '\' | relative_url }}"'
+          layout = re.sub(r'(href|src)="((?:assets/[^"#]+|style\.css|index\.html|about\.html|foia\.html))"', rel, layout)
+          def write(path, text):
+              p = root/path; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+          write('_layouts/default.html', layout)
+          write('_layouts/post.html', '---\nlayout: default\n---\n{% include post-article.html post=page %}\n')
+          write('_includes/post-article.html', include)
+          fm = '---\nlayout: post\ntitle: ' + json.dumps(title) + '\ndate: 2026-12-21T12:00:00-05:00\npublished: true\nimage: ' + json.dumps('/' + img_src.lstrip('/')) + '\nimage_alt: ' + json.dumps(img_alt) + '\ncaption: ' + json.dumps(caption) + '\ncomments_id: jonbenet-ramsey-2026-12-21\n---\n\n'
+          write('_posts/2026-12-21-jonbenet-ramsey.md', fm + body + '\n')
+          index_md = '---\nlayout: default\ntitle: "Justice Junction \u2014 True Crime Blog"\n---\n{% assign latest = site.posts.first %}{% include post-article.html post=latest %}{% if site.posts.size > 1 %}<section style="background:#ffffff;color:#1a1a1a;padding:22px;border-radius:14px;margin:26px 0"><h2 style="margin-top:0;color:#7a0c1d">Previous posts</h2><ul>{% for post in site.posts offset:1 %}<li><a href="{{ post.url | relative_url }}">{{ post.title }}</a> \u00b7 {{ post.date | date: "%B %-d, %Y" }}</li>{% endfor %}</ul></section>{% endif %}\n'
+          write('index.md', index_md)
+          write('_config.yml', 'title: Justice Junction\ndescription: True crime, weekdays. People lie, evidence doesn\'t.\nurl: "https://justicejunction.github.io"\nbaseurl: ""\ntimezone: America/Toronto\nfuture: false\npermalink: /posts/:title/\nplugins:\n  - jekyll-sitemap\n  - jekyll-feed\nexclude:\n  - README.md\n  - .pages.yml\ndefaults:\n  - scope:\n      path: ""\n      type: "posts"\n    values:\n      layout: "post"\n')
+          pages_yml = '''media: assets
+          content:
+            - name: posts
+              label: Posts
+              type: collection
+              path: _posts
+              filename: "{year}-{month}-{day}-{fields.title}.md"
+              create:
+                label: New Post
+              view:
+                fields: [title, date, published]
+              fields:
+                - name: layout
+                  type: string
+                  hidden: true
+                  default: post
+                - name: title
+                  label: Title
+                  type: string
+                  required: true
+                - name: date
+                  label: "Publish date and time (Toronto time)"
+                  type: date
+                  required: true
+                  options:
+                    time: true
+                    timezone: America/Toronto
+                    format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+                - name: published
+                  label: "Published (turn OFF to keep as draft)"
+                  type: boolean
+                  default: true
+                - name: image
+                  label: Main image
+                  type: image
+                - name: image_alt
+                  label: Image description
+                  type: string
+                - name: caption
+                  label: Image caption
+                  type: string
+                - name: comments_id
+                  label: "Comments ID (leave blank for new posts)"
+                  type: string
+                - name: body
+                  label: Post text
+                  type: rich-text
+          '''
+          write('.pages.yml', pages_yml)
+          deploy = '''name: Deploy site
+          on:
+            push:
+              branches: [main]
+            schedule:
+              - cron: "7 * * * *"
+            workflow_dispatch:
+          permissions:
+            contents: read
+            pages: write
+            id-token: write
+          concurrency:
+            group: pages
+            cancel-in-progress: false
+          jobs:
+            build:
+              runs-on: ubuntu-latest
+              steps:
+                - uses: actions/checkout@v4
+                - uses: actions/configure-pages@v5
+                - uses: actions/jekyll-build-pages@v1
+                  with:
+                    source: ./
+                    destination: ./_site
+                - uses: actions/upload-pages-artifact@v3
+            deploy:
+              needs: build
+              runs-on: ubuntu-latest
+              environment:
+                name: github-pages
+                url: ${{ steps.deployment.outputs.page_url }}
+              steps:
+                - id: deployment
+                  uses: actions/deploy-pages@v4
+          '''
+          write('.github/workflows/pages.yml', deploy)
+          write('.gitignore', '_site/\n.jekyll-cache/\n')
+          readme = '''# Justice Junction\n\n## How Jess posts (free, no Muse needed)\n\n1. Go to https://app.pagescms.org and sign in with GitHub (username justicejunction).\n2. Open justicejunction / justicejunction.github.io, then Posts.\n3. Click New Post. Add Title, Publish date and time, Main image, Image description, Image caption, and Post text.\n4. Draft: turn Published OFF and Save. It will not appear on the site.\n5. Publish now: Published ON, date/time now or earlier, Save. It appears after the site rebuilds (usually a few minutes).\n6. Schedule: Published ON, set a future date/time, Save. It stays hidden until that time, then the hourly rebuild publishes it automatically (within about an hour after the set time).\n7. Edit: Posts, click the post title, change anything, Save.\n\nComments are approved in EchoThread. Email subscribers are in Buttondown (free); send a new-post email from Buttondown when a post goes live.\n'''
+          write('README.md', readme)
+          os.remove(root/'index.html')
+          if (root/'sitemap.xml').exists(): os.remove(root/'sitemap.xml')
+          print('converted', title, img_src)
+          PY
+      - name: Test Jekyll build
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Verify built site and future scheduling
+        run: |
+          set -e
+          grep -q 'Welcome to Justice Junction' _site/index.html
+          grep -q 'Get new posts by email' _site/index.html
+          grep -q 'Community / Comments' _site/index.html
+          grep -q 'id="echothread"' _site/index.html
+          test -f _site/posts/jonbenet-ramsey/index.html
+          printf -- '---\nlayout: post\ntitle: Future Test\ndate: 2099-01-01T12:00:00-05:00\npublished: true\n---\nFuture body\n' > _posts/2099-01-01-future-test.md
+      - name: Test future post hidden
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site2
+      - name: Clean test files and commit conversion
+        run: |
+          set -e
+          if grep -rq 'Future Test' _site2/index.html _site2/posts 2>/dev/null; then echo 'future post leaked'; exit 1; fi
+          rm -rf _site _site2 _posts/2099-01-01-future-test.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Convert blog to Jekyll posts with Pages CMS" || exit 0
+          git push
