@@ -1,6 +1,6 @@
 <article id="posts">
 <p>Weekday Post · {{ include.post.date | date: "%B %-d, %Y" }}</p>
 <h2>{{ include.post.title }}</h2>
-{% if include.post.image %}<figure>{% if include.post.caption %}<figcaption>{{ include.post.caption }}</figcaption>{% endif %}</figure>{% endif %}
+{% if include.post.image and include.post.image != "/" %}<img class="cover" src="{{ include.post.image }}" alt="{{ include.post.image_alt | escape }}">{% assign cap = include.post.image_caption | default: include.post.caption %}{% if cap %}<p class="caption">{{ cap }}</p>{% endif %}{% endif %}
 {{ include.post.content }}
 </article>
