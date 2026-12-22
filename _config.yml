@@ -1,0 +1,19 @@
+title: Justice Junction
+description: True crime, weekdays. People lie, evidence doesn't.
+url: "https://justicejunction.github.io"
+baseurl: ""
+timezone: America/Toronto
+future: false
+permalink: /posts/:title/
+plugins:
+  - jekyll-sitemap
+  - jekyll-feed
+exclude:
+  - README.md
+  - .pages.yml
+defaults:
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "post"

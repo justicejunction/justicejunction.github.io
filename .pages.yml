@@ -1,0 +1,47 @@
+media: assets
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: _posts
+    filename: "{year}-{month}-{day}-{fields.title}.md"
+    create:
+      label: New Post
+    view:
+      fields: [title, date, published]
+    fields:
+      - name: layout
+        type: string
+        hidden: true
+        default: post
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: "Publish date and time (Toronto time)"
+        type: date
+        required: true
+        options:
+          time: true
+          timezone: America/Toronto
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
+      - name: published
+        label: "Published (turn OFF to keep as draft)"
+        type: boolean
+        default: true
+      - name: image
+        label: Main image
+        type: image
+      - name: image_alt
+        label: Image description
+        type: string
+      - name: caption
+        label: Image caption
+        type: string
+      - name: comments_id
+        label: "Comments ID (leave blank for new posts)"
+        type: string
+      - name: body
+        label: Post text
+        type: rich-text
