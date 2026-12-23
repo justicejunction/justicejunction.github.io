@@ -6,11 +6,7 @@ published: true
 image: "https://en.wikipedia.org/wiki/Special:FilePath/Abigail_Williams_and_Liberty_German.jpg?width=1200"
 image_alt: "Libby German, left, and Abby Williams, right"
 caption: "Libby German, left, and Abby Williams, right. The girls were 14 and 13 when they were murdered in February 2017. Photo via Wikipedia."
-permalink: /draft-preview-delphi-8m4q2/
-sitemap: false
-robots: noindex, nofollow
 ---
-<blockquote><strong>Draft preview for Jess’s approval.</strong> Proposed schedule: Wednesday, December 23, 2026, at 9:00 a.m. Toronto time.</blockquote>
 <p>I keep coming back to two names: <strong>Abby Williams, 13, and Libby German, 14</strong>.</p>
 <p>They were best friends. They went for a walk on a winter afternoon in Delphi, Indiana, and they never came home. Nearly ten years later, their families are being asked to endure another courtroom, another wait, and another round of headlines that can make it sound as if this case is only about the man accused of killing them.</p>
 <p>It is not. It is about Abby and Libby first. It always has been.</p>
