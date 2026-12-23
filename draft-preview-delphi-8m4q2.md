@@ -1,12 +1,11 @@
 ---
 layout: post
 title: "Delphi Murders Update: Richard Allen’s Convictions Overturned, New Trial Ordered"
-date: 2026-12-23 09:00:00 -0500
-author: Jess
-categories: [True Crime]
-tags: [Delphi Murders, Abby Williams, Libby German, Richard Allen, Indiana]
+date: 2026-12-23T09:00:00-05:00
+published: true
 image: "https://en.wikipedia.org/wiki/Special:FilePath/Abigail_Williams_and_Liberty_German.jpg?width=1200"
-excerpt: "A 2–1 Indiana appeals court decision has overturned Richard Allen’s convictions in the murders of Abby Williams and Libby German, barred his prison confessions at any retrial, and left two families facing the courtroom again."
+image_alt: "Libby German, left, and Abby Williams, right"
+caption: "Libby German, left, and Abby Williams, right. The girls were 14 and 13 when they were murdered in February 2017. Photo via Wikipedia."
 permalink: /draft-preview-delphi-8m4q2/
 sitemap: false
 robots: noindex, nofollow
@@ -19,10 +18,6 @@ I keep coming back to two names: **Abby Williams, 13, and Libby German, 14**.
 They were best friends. They went for a walk on a winter afternoon in Delphi, Indiana, and they never came home. Nearly ten years later, their families are being asked to endure another courtroom, another wait, and another round of headlines that can make it sound as if this case is only about the man accused of killing them.
 
 It is not. It is about Abby and Libby first. It always has been.
-
-![Libby German, left, and Abby Williams, right](https://en.wikipedia.org/wiki/Special:FilePath/Abigail_Williams_and_Liberty_German.jpg?width=1200)
-
-*Libby German, left, and Abby Williams, right. The girls were 14 and 13 when they were murdered in February 2017. Photo via Wikipedia.*
 
 ## What happened on December 18?
 
