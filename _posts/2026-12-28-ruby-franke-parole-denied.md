@@ -7,9 +7,9 @@ categories: [Child Abuse, Court Cases]
 tags: [Ruby Franke, Jodi Hildebrandt, Utah, parole, 8 Passengers, child abuse]
 author: Justice Junction
 description: "Utah's parole board denied release for Ruby Franke and Jodi Hildebrandt on Dec. 21, 2026, citing the seriousness of the abuse, the harm to the children, and the need to protect the public. Their next rehearing is in April 2032."
-image: "https://cf.cdn.uplynk.com/ause1/slices/04c/ef205c0e5ea14d77944cbd6904335118/04cbe158755f444988ab6370a81587ac/poster_e4d87fa9e5a2424fa6809ce705ec4ae6.png"
-image_caption: "Ruby Franke (left) and Jodi Hildebrandt (right) at their Dec. 7, 2026, parole hearings. Photo: FOX 13 News. Image rights to be confirmed before publication."
-caption: "Ruby Franke (left) and Jodi Hildebrandt (right) at their Dec. 7, 2026, parole hearings. Photo: FOX 13 News. Image rights to be confirmed before publication."
+image: "https://i.abcnewsfe.com/a/4ac59bbb-7760-42b8-8fc9-6d00430f10c6/ruby-franke-8-ht-gmh-230321_1711053381909_hpEmbed_3x2.jpg"
+image_caption: "Ruby and Kevin Franke with their six children in an undated 8 Passengers family photo. The younger children’s faces are blurred. Photo: ABC News. Image rights to be confirmed before publication."
+caption: "Ruby and Kevin Franke with their six children in an undated 8 Passengers family photo. The younger children’s faces are blurred. Photo: ABC News. Image rights to be confirmed before publication."
 ---
 
 <!-- DRAFT - scheduled for Monday, Dec. 28, 2026. Do not publish until the editor switches Published on and confirms image rights for Pictures 1 and 2. Picture 3 is CC BY-SA 4.0 with attribution below. -->
