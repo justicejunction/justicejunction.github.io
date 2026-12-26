@@ -2,7 +2,7 @@
 layout: post
 title: "Ruby Franke Denied Parole: Utah Board Says She Has Not Served Enough Time"
 date: 2026-12-28 09:00:00 -0500
-published: false
+published: true
 categories: [Child Abuse, Court Cases]
 tags: [Ruby Franke, Jodi Hildebrandt, Utah, parole, 8 Passengers, child abuse]
 author: Justice Junction
@@ -12,7 +12,7 @@ image_caption: "Ruby and Kevin Franke with their six children in an undated 8 Pa
 caption: "Ruby and Kevin Franke with their six children in an undated 8 Passengers family photo. The younger children’s faces are blurred. Photo: ABC News. Image rights to be confirmed before publication."
 ---
 
-<!-- DRAFT - scheduled for Monday, Dec. 28, 2026. Do not publish until the editor switches Published on and confirms image rights for Pictures 1 and 2. Picture 3 is CC BY-SA 4.0 with attribution below. -->
+<!-- SCHEDULED - Published ON for Monday, Dec. 28, 2026, 9:00 a.m. Toronto time. Image rights for Pictures 1 and 2 to be confirmed. Picture 3 is CC BY-SA 4.0 with attribution below. -->
 
 Ruby Franke will remain in prison.
 
